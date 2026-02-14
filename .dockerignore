@@ -1,0 +1,8 @@
+node_modules
+.next
+data
+*.tar.gz
+*.png
+cloudflared
+.git
+.playwright-mcp

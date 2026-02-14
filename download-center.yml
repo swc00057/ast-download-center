@@ -1,0 +1,34 @@
+# Docker Compose for standalone download-center deployment
+#
+# Required: Create a .env file or set environment variables:
+#   DATA_VOLUME=/path/to/data        (persistent app data)
+#   FILES_VOLUME=/path/to/files      (root directory of files to serve)
+#
+# Examples:
+#   Synology NAS:    DATA_VOLUME=/volume1/web/download-center/data  FILES_VOLUME=/volume1/web
+#   Ubuntu server:   DATA_VOLUME=/opt/download-center/data          FILES_VOLUME=/srv/files
+#   Local dev:       DATA_VOLUME=./data                             FILES_VOLUME=/mnt/nas
+#
+# Quick start:
+#   echo "DATA_VOLUME=./data" > .env
+#   echo "FILES_VOLUME=/path/to/files" >> .env
+#   docker compose -f download-center.yml up -d
+
+services:
+  download-center:
+    image: ${IMAGE_NAME:-download-center:latest}
+    container_name: download-center
+    restart: unless-stopped
+    ports:
+      - "${DC_PORT:-3000}:3000"
+    volumes:
+      - ${DATA_VOLUME:?Create .env with DATA_VOLUME=/path/to/data}:/data
+      - ${FILES_VOLUME:?Create .env with FILES_VOLUME=/path/to/files}:/files
+    environment:
+      - PORT=3000
+      - FILES_ROOT=/files
+      - DATA_DIR=/data
+      - APP_DIR_NAME=${APP_DIR_NAME:-download-center}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin}
+      - ENABLE_TUNNEL=${ENABLE_TUNNEL:-true}
